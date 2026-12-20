@@ -42,12 +42,38 @@ ERRORS = {
 }
 
 
+@lru_cache(maxsize=1)
+def system_locale() -> str:
+    """The OS display language (the server runs on the user's own machine): zh-CN for any Chinese UI, else en."""
+    import locale
+    import os
+    import sys
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            return "zh-CN" if langid & 0x3FF == 0x04 else DEFAULT   # LANG_CHINESE
+        if sys.platform == "darwin":
+            import subprocess
+            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True,
+                                 text=True, timeout=2).stdout
+            first = next((s.strip(' "\',') for s in out.splitlines() if s.strip(' "\',()')), "")
+            return "zh-CN" if first.lower().startswith("zh") else DEFAULT
+        tag = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or (locale.getlocale()[0] or "")
+        return "zh-CN" if tag.lower().startswith("zh") else DEFAULT
+    except Exception:
+        return DEFAULT
+
+
 def locale_from_cookie(header: str) -> str:
+    """An explicit choice from the language menu wins; otherwise follow the system language."""
     try:
         locale = SimpleCookie(header).get("agentchat_locale")
     except CookieError:
-        return DEFAULT
-    return "zh-CN" if locale and locale.value == "zh-CN" else DEFAULT
+        locale = None
+    if locale and locale.value in ("zh-CN", "en"):
+        return locale.value
+    return system_locale()
 
 
 @lru_cache(maxsize=1)

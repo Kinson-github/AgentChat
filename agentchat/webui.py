@@ -19,7 +19,6 @@ from datetime import datetime
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from functools import lru_cache
 from urllib.parse import parse_qs, urlparse
 
 from . import evidence as E, library, web_locale
@@ -78,54 +77,147 @@ def codex_models() -> list[str]:
         return []
 
 
-@lru_cache(maxsize=1)
-def agy_models(_refresh_window: int) -> tuple[str, ...]:
-    """Read the signed-in CLI's model IDs once per five-minute window."""
+_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+AGY_MODELS_TTL = 6 * 3600
+_agy_refresh = threading.Lock()
+
+
+def _fetch_agy_models() -> list[str] | None:
+    """Ask the signed-in Antigravity CLI for its model IDs (takes ~2-3 s). None when it can't answer."""
     try:
         result = subprocess.run(
             [_resolve("agy"), "models"], capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=5,
-            env=_child_env(AgentCfg(name="agy", kind="chat_ro", cli="agy")),
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            encoding="utf-8", errors="replace", timeout=15,
+            env=_child_env(AgentCfg(name="agy", kind="chat_ro", cli="agy")), creationflags=_NO_WINDOW,
         )
     except (OSError, RuntimeError, subprocess.TimeoutExpired):
-        return ()
+        return None
     if result.returncode:
-        return ()
+        return None
     models = []
     for line in result.stdout.splitlines():
         slug, separator, label = line.strip().partition("\t")
         if separator and label.strip() and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", slug):
             models.append(slug)
-    return tuple(dict.fromkeys(models))
+    return list(dict.fromkeys(models))
+
+
+def agy_models(home: Path) -> list[str]:
+    """Never blocks a request: answer from the on-disk cache and refresh it in the background when stale."""
+    cache = home / "cache" / "agy_models.json"
+    try:
+        data = json.loads(cache.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    if time.time() - float(data.get("ts") or 0) > AGY_MODELS_TTL:
+        refresh_agy_models(home)
+    return [m for m in data.get("models") or [] if isinstance(m, str)]
+
+
+def refresh_agy_models(home: Path) -> None:
+    import shutil
+    if not shutil.which("agy") or not _agy_refresh.acquire(blocking=False):
+        return
+
+    def work():
+        try:
+            models = _fetch_agy_models()
+            if models is not None:
+                cache = home / "cache" / "agy_models.json"
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cache.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"ts": time.time(), "models": models}), encoding="utf-8")
+                os.replace(tmp, cache)
+        finally:
+            _agy_refresh.release()
+    threading.Thread(target=work, name="agy-models", daemon=True).start()
 
 
 API_MODELS = ["gpt-4o-mini", "gpt-4o", "deepseek-chat", "llama3.2", "qwen2.5-coder"]
 
 
-def detect_environment(home: Path) -> dict:
-    """Detect installed coding CLIs, prerequisites, and optional local history DB."""
+def _probe_cli(cid: str) -> tuple[str, str]:
+    """Ask the CLI itself whether it is signed in. Uses each CLI's own status command; never reads token files.
+    Returns (status, detail): ready | needs_login | error."""
+    cmds = {"claude": ["auth", "status"], "codex": ["login", "status"], "agy": ["models"]}
+    try:
+        r = subprocess.run([_resolve(cid), *cmds[cid]], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=20, stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW,
+                           env=_child_env(AgentCfg(name=cid, kind="chat_ro", cli=cid)))
+    except subprocess.TimeoutExpired:
+        return "error", "timeout"
+    except (OSError, RuntimeError) as e:
+        return "error", str(e)[:120]
+    out = (r.stdout + "\n" + r.stderr).strip()
+    if cid == "claude":
+        try:
+            info = json.loads(r.stdout)
+        except ValueError:
+            info = {}
+        if info.get("loggedIn") is True:
+            return "ready", str(info.get("authMethod") or "")
+        return ("needs_login", "") if r.returncode == 0 or "loggedIn" in out else ("error", out[-160:])
+    if r.returncode == 0:
+        return "ready", out.splitlines()[-1][:80] if cid == "codex" and out else ""
+    return ("needs_login", "") if re.search(r"not logged in|log ?in|sign ?in|auth", out, re.I) else ("error", out[-160:])
+
+
+def _probe_api(base: str, has_key: bool) -> tuple[str, str]:
+    """Local endpoints (Ollama): is anything listening? Remote endpoints aren't called — a key is all we can check."""
+    import socket
+    u = urlparse(base)
+    host, port = u.hostname or "", u.port or (443 if u.scheme == "https" else 80)
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        return ("ready", "key set") if has_key else ("needs_login", "no key")
+    try:
+        with socket.create_connection((host, port), timeout=1.5):
+            return "ready", ""
+    except OSError:
+        return "unreachable", f"{host}:{port}"
+
+
+_probe_cache: dict = {"ts": 0.0, "result": {}}
+
+
+def detect_environment(home: Path, probe: bool = False, force: bool = False) -> dict:
+    """Detect installed coding CLIs, prerequisites, and optional local history DB.
+    Each CLI gets a `status`: missing | installed (not verified) | ready | needs_login | unreachable | error.
+    probe=True actually asks every CLI whether it is signed in (in parallel, cached for a minute)."""
     import importlib.util
     import shutil
+    from concurrent.futures import ThreadPoolExecutor
 
     cli_specs = [
         ("claude", "Claude Code", "claude", "npm i -g @anthropic-ai/claude-code"),
         ("agy", "Antigravity", "agy", "https://antigravity.google"),
         ("codex", "Codex CLI", "codex", "npm i -g @openai/codex"),
     ]
+    has_key = bool(os.environ.get("AGENTCHAT_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+    api_base = os.environ.get("AGENTCHAT_API_BASE") or ("https://api.openai.com/v1" if has_key else "http://127.0.0.1:11434/v1")
     clis = []
     for cid, label, binary, hint in cli_specs:
         found = shutil.which(binary)
         clis.append({
-            "id": cid, "label": label, "binary": binary,
+            "id": cid, "label": label, "binary": binary, "status": "installed" if found else "missing",
             "available": bool(found), "path": found or "", "install_hint": hint,
         })
     clis.append({
-        "id": "api", "label": "API / Ollama (BYOK)", "binary": "http",
-        "available": True,
-        "path": os.environ.get("AGENTCHAT_API_BASE") or ("https://api.openai.com/v1" if (os.environ.get("AGENTCHAT_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "http://127.0.0.1:11434/v1"),
+        "id": "api", "label": "API / Ollama (BYOK)", "binary": "http", "status": "installed",
+        "available": True,   # an endpoint is configured (or the Ollama default); `status` says whether it answers
+        "path": api_base,
         "install_hint": "OPENAI_API_KEY / AGENTCHAT_API_BASE / Ollama",
     })
+    if probe:
+        fresh = not force and time.time() - _probe_cache["ts"] < 60
+        if not fresh:
+            todo = {c["id"]: c for c in clis if c["status"] != "missing"}
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                futs = {cid: pool.submit(_probe_api, api_base, has_key) if cid == "api" else pool.submit(_probe_cli, cid)
+                        for cid in todo}
+                _probe_cache.update(ts=time.time(), result={cid: f.result() for cid, f in futs.items()})
+        for c in clis:
+            if c["id"] in _probe_cache["result"] and c["status"] != "missing":
+                c["status"], c["detail"] = _probe_cache["result"][c["id"]]
     git_path = shutil.which("git")
     return {
         "python": {"version": sys.version.split()[0], "ok": sys.version_info >= (3, 11)},
@@ -331,7 +423,7 @@ class App:
                 "steps": cfg.steps, "on_reject_goto": cfg.on_reject_goto, "max_rounds": cfg.max_rounds,
                 "reviewer_independent_pass": cfg.reviewer_independent_pass, "agents": agents,
                 "is_repo": E.is_repo(cfg.workspace),
-                "models": {"claude": CLAUDE_MODELS, "codex": codex_models(), "agy": agy_models(int(time.monotonic() // 300)), "api": API_MODELS},
+                "models": {"claude": CLAUDE_MODELS, "codex": codex_models(), "agy": agy_models(self.home), "api": API_MODELS},
                 "chat_members": default_members(cfg)}
 
     # ------------------------------------------------------------------ sessions
@@ -892,7 +984,7 @@ def make_handler(app: App, port: int):
             parts = u.path.strip("/").split("/")[1:]
             try:
                 if parts == ["env"]:
-                    return self._json(detect_environment(app.home))
+                    return self._json(detect_environment(app.home, probe=q.get("probe") in ("1", "2"), force=q.get("probe") == "2"))
                 if parts == ["library"]:
                     return self._json(library.search(app.home, q))
                 if parts == ["tree"]:
@@ -1092,6 +1184,7 @@ def open_window(url: str, home: Path, browser: bool = False) -> None:
 def serve(port: int = 8765, open_browser: bool = True, home: Path | None = None, browser: bool = False) -> None:
     home = home or Path(os.environ.get("AGENTCHAT_HOME") or (Path.home() / ".agentchat"))
     app = App(home)
+    agy_models(home)   # warms/refreshes the cached model list in the background (agy takes seconds to answer)
     url = f"http://127.0.0.1:{port}/?t={app.token}"
     try:
         srv = _ExclusiveServer(("127.0.0.1", port), make_handler(app, port))

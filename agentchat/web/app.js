@@ -94,29 +94,29 @@ const KIND = { planner: "策划", executor: "执行", reviewer: "审核", generi
 const CLI_LABEL = { claude: "Claude Code", codex: "Codex", agy: "Antigravity", api: "API / Ollama" };
 const LIVE = new Set(["running", "starting", "waiting", "sleeping"]);
 const ICON = {
-  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2v2H6v-2Z"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
-  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
-  folder: '<svg class="folder-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
-  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>',
-  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
-  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
-  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
-  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7Z"/></svg>',
-  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
-  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
-  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
-  step: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16M19 12 9 5v14Z"/></svg>',
-  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
-  sidebar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>',
-  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>',
-  diff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v14M5 10h14M5 20h14"/></svg>',
-  trace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
-  log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2v2H6v-2Z"/></svg>',
+  plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  chev: '<svg width="16" height="16" class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
+  folder: '<svg width="16" height="16" class="folder-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>',
+  archive: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
+  send: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  mic: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  stop: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7Z"/></svg>',
+  loop: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  target: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  team: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
+  step: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16M19 12 9 5v14Z"/></svg>',
+  menu: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  sidebar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>',
+  edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  chat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>',
+  diff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v14M5 10h14M5 20h14"/></svg>',
+  trace: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+  log: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+  book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
 };
 
 /* ---------- copy helper + delegated code copy */
@@ -1068,8 +1068,11 @@ function renderChat(records, reset) {
   const col = $("#col");
   if (reset) {
     col.innerHTML = "";
-    col.append(goalCard());
-    col.append(h('<div class="ctx-card" id="memory-box"></div>'));
+    // One compact header: members on top, shared instructions as its footer line (not three stacked cards).
+    const head = goalCard();
+    head.classList.add("room-head");
+    head.append(h('<div class="ctx-card" id="memory-box"></div>'));
+    col.append(head);
     if (typeof showMemory === "function") showMemory();
     if (S.sess.archives) {
       const b = h(`<div class="divider"><span><button class="link-btn" id="load-arch">${ICON.archive}查看已归档的 ${S.sess.archives} 段早期记录</button></span></div>`);
@@ -1505,16 +1508,21 @@ function renderComposer() {
   const sid = S.route.sid;
   const mems = members();
 
+  // Default recipients = whoever your last message went to, unless you changed the chips after sending it.
+  const recs = S.records.length ? S.records : (d.records || []);
+  const lastUser = [...recs].reverse().find(r => r.role === "user" && r.kind !== "reference" && r.kind !== "loop");
+  const lastTo = lastUser ? (lastUser.routed || (lastUser.mention_all ? ["all"] : lastUser.mentions) || []) : [];
+  const valid = new Set(mems.map(m => m.name));
   let sticky = store.get("targets:" + sid, null);
-  if (!Array.isArray(sticky)) {
-    sticky = d.settings.chat_default === "all"
-      ? mems.map(m => m.name)
-      : defaultStickyTargets(mems);
-    store.set("targets:" + sid, sticky);
-  } else {
-    const valid = new Set(mems.map(m => m.name));
-    sticky = sticky.filter(x => valid.has(x));
+  const changedSince = store.get("targetsAfter:" + sid, null);
+  if (lastUser && lastTo.length && changedSince !== lastUser.id) {
+    sticky = lastTo.includes("all") ? mems.map(m => m.name) : lastTo;
+  } else if (!Array.isArray(sticky)) {
+    sticky = d.settings.chat_default === "all" ? mems.map(m => m.name) : defaultStickyTargets(mems);
   }
+  sticky = sticky.filter(x => valid.has(x));
+  if (!sticky.length) sticky = defaultStickyTargets(mems);
+  store.set("targets:" + sid, sticky);
 
   const ph = chat
     ? (live ? "排队发送…" : "输入消息…")
@@ -1538,7 +1546,11 @@ function renderComposer() {
       bar: $("#chat-dispatch", el),
       memList: mems,
       targets: sticky,
-      setTargets: next => { sticky = next; store.set("targets:" + sid, sticky); syncDispatch(); },
+      setTargets: next => {
+      sticky = next; store.set("targets:" + sid, sticky);
+      if (lastUser) store.set("targetsAfter:" + sid, lastUser.id);   // a deliberate choice: keep it over the last message's recipients
+      syncDispatch();
+    },
       ta,
     });
   };
@@ -1759,10 +1771,11 @@ async function renderTrace() {
     col.innerHTML = "";
     const tags = [
       ev.passed != null ? `<span class="tag ${ev.passed ? "ok" : "bad"}">健康检查 ${ev.passed ? "通过" : "异常"}</span>` : "",
-      `<span class="tag">回合 ${t.turns || 0}（成功 ${t.ok_turns || 0} / 失败 ${t.failed_turns || 0}）</span>`,
+      `<span class="tag">回合 ${t.turns || 0}</span>`,
+      t.failed_turns ? `<span class="tag bad">失败回合 ${t.failed_turns}</span>` : "",
       `<span class="tag">耗时 ${t.duration_s || 0}s</span>`,
       `<span class="tag">Tokens ${(t.total_tokens || 0).toLocaleString(uiLanguage)}</span>`,
-      t.cost_usd != null ? `<span class="tag">费用 $${t.cost_usd}</span>` : "",
+      t.cost_usd != null ? `<span class="tag" title="CLI 按 API 单价折算的参考值。用订阅登录时不会另外扣费。">按 API 价约 $${Number(t.cost_usd) < 0.01 ? "<0.01" : Number(t.cost_usd).toFixed(2)}</span>` : "",
       `<span class="tag">缓存命中 ${t.context_cache_hits || 0}</span>`,
       `<span class="tag">上下文重置 ${t.context_resets || 0}</span>`,
       t.permission_denials ? `<span class="tag warn">权限拒绝 ${t.permission_denials}</span>` : "",
@@ -1773,10 +1786,10 @@ async function renderTrace() {
     col.append(h(`<div class="goal"><div class="goal-h">${ICON.trace}Trace 运行汇总</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tags}</div></div>`));
     const agents = Object.entries(t.per_agent || {});
     if (agents.length) {
-      const rows = agents.map(([name, a]) => `<div class="commit"><span class="sha">${esc(name)}</span><span class="s">回合 ${a.turns}（${a.ok}/${a.failed}） · ${a.duration_s}s · ${(a.total_tokens || 0).toLocaleString(uiLanguage)} tok · 工具 ${a.actions}${a.permission_denials ? ` · 拒绝 ${a.permission_denials}` : ""}</span></div>`).join("");
+      const rows = agents.map(([name, a]) => `<div class="commit"><span class="sha">${esc(name)}</span><span class="s">回合 ${a.turns}${a.failed ? `（失败 ${a.failed}）` : ""} ·${a.duration_s}s · ${(a.total_tokens || 0).toLocaleString(uiLanguage)} tok · 工具 ${a.actions}${a.permission_denials ? ` · 拒绝 ${a.permission_denials}` : ""}</span></div>`).join("");
       col.append(h(`<div class="panel"><h4>分成员指标</h4>${rows}</div>`));
     }
-    const cpPanel = h(`<div class="panel"><h4>Git 安全快照 (Checkpoints)${data.last_checkpoint ? ` <span class="faint mono" style="font-weight:400;">最新: ${esc(data.last_checkpoint)}</span>` : ""}</h4></div>`);
+    const cpPanel = h(`<div class="panel"><h4>Git 安全快照${data.last_checkpoint ? ` <span class="faint mono" style="font-weight:400;">最新: ${esc(data.last_checkpoint)}</span>` : ""}</h4></div>`);
     if (!live && !isChat() && data.last_checkpoint && S.sess.status !== "done" && S.sess.status !== "new") {
       const rr = h(`<button class="btn sm danger" style="margin-left:auto">回滚并续跑</button>`);
       rr.onclick = async () => {
@@ -1818,41 +1831,57 @@ function renderLog() {
 }
 
 /* ============================================================ env doctor */
-async function loadEnv(openModal = false) {
+/* status → [tag class, label]. "installed" only means the program exists; the probe asks the CLI if it is signed in. */
+const ENV_STATUS = {
+  ready: ["ok", "可用"], installed: ["", "检测中…"], needs_login: ["warn", "未登录"],
+  unreachable: ["warn", "连不上"], error: ["bad", "出错"], missing: ["", "未安装"],
+};
+const ENV_HINT = {
+  needs_login: "在终端里登录这个 CLI 后点「重新检测」",
+  unreachable: "本机没有服务在这个地址上监听;如需本地模型,先启动 Ollama",
+};
+function renderEnvDialog(env, probing) {
+  const body = $("#dlg-env-body");
+  body.innerHTML = "";
+  const row = (label, cls, tag, detail, copyCmd = "") => {
+    const el = h(`<div class="env-row">
+      <span class="tag ${cls}">${esc(tag)}</span>
+      <b>${esc(label)}</b>
+      <span class="faint mono env-detail" title="${esc(detail)}">${esc(detail)}</span>
+      ${copyCmd ? `<button type="button" class="btn sm">复制安装命令</button>` : ""}
+    </div>`);
+    if (copyCmd) el.querySelector("button").onclick = () => copyText(copyCmd, "已复制安装命令");
+    body.append(el);
+  };
+  const okRow = (ok, missingTag = "未安装") => ok ? ["ok", "可用"] : ["bad", missingTag];
+  row("Python", ...okRow(env.python.ok, "版本过低"), env.python.version);
+  row("Git", ...okRow(env.git.available), env.git.path || "需安装 Git");
+  row("PyWebView", ...(env.pywebview.available ? ["ok", "可用"] : ["", "未安装"]),
+    env.pywebview.available ? "原生桌面窗口" : 'pip install -e ".[desktop]"', env.pywebview.available ? "" : 'pip install -e ".[desktop]"');
+  for (const c of env.clis) {
+    const st = c.status === "installed" && !probing ? ["", "已安装"] : (ENV_STATUS[c.status] || ["", c.status]);
+    const detail = c.status === "missing" ? c.install_hint : [ENV_HINT[c.status], c.detail, c.path].filter(Boolean).join(" · ");
+    row(c.label, st[0], st[1], detail, c.status === "missing" ? c.install_hint : "");
+  }
+}
+async function loadEnv(openModal = false, force = false) {
   let env;
   try { env = await api("env"); } catch (e) { if (openModal) toast(e.message); return; }
   S.env = env;
   const histBtn = $("#history-lib");
   if (histBtn) histBtn.style.display = env.has_history ? "" : "none";
   if (!openModal) return;
-
-  const isEn = uiLanguage === "en";
-  $("#dlg-env-title").textContent = isEn ? "Environment & CLI Status" : "环境与 CLI 检测";
-  $("#env-refresh").textContent = isEn ? "Re-check" : "重新检测";
-  $("#env-close").textContent = isEn ? "Close" : "关闭";
-  const body = $("#dlg-env-body");
-  body.innerHTML = "";
-  const row = (label, ok, detail, copyCmd = "") => {
-    const el = h(`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
-      <span class="tag ${ok ? "ok" : "warn"}">${ok ? (isEn ? "Ready" : "已就绪") : (isEn ? "Missing" : "未安装")}</span>
-      <b>${esc(label)}</b>
-      <span class="faint mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px" title="${esc(detail)}">${esc(detail)}</span>
-      ${copyCmd ? `<button type="button" class="btn sm">${isEn ? "Copy" : "复制安装命令"}</button>` : ""}
-    </div>`);
-    if (copyCmd) el.querySelector("button").onclick = () => copyText(copyCmd, isEn ? "Copied" : "已复制安装命令");
-    body.append(el);
-  };
-  row("Python", env.python.ok, env.python.version);
-  row("Git", env.git.available, env.git.path || (isEn ? "Install Git" : "需安装 Git"));
-  row("PyWebView", env.pywebview.available, env.pywebview.available ? (isEn ? "Native desktop window" : "原生桌面窗口") : 'pip install -e ".[desktop]"', env.pywebview.available ? "" : 'pip install -e ".[desktop]"');
-  for (const c of env.clis) {
-    row(c.label, c.available, c.available ? c.path : c.install_hint, c.available ? "" : c.install_hint);
-  }
+  renderEnvDialog(env, true);            // instant: what is installed
   const dlg = $("#dlg-env");
   if (!dlg.open) dlg.showModal();
+  const btn = $("#env-refresh");
+  btn.disabled = true;
+  try { renderEnvDialog(S.env = await api("env?probe=" + (force ? 2 : 1)), false); }   // then: is it actually signed in
+  catch (e) { toast(e.message); renderEnvDialog(env, false); }
+  finally { btn.disabled = false; }
 }
 $("#env-btn").onclick = () => loadEnv(true);
-$("#env-refresh").onclick = () => loadEnv(true);
+$("#env-refresh").onclick = () => loadEnv(true, true);
 $("#env-close").onclick = () => $("#dlg-env").close();
 
 /* ============================================================ boot */

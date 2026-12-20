@@ -1,44 +1,44 @@
+/* Palette: "paper & ink". Warm neutrals instead of pure black/white; depth comes from soft layered
+   shadows and hairline borders, not from color. Status colors stay (muted) because they carry meaning. */
 :root {
-  --bg: #f7f8fb;
-  --side: #eff1f6;
-  --surface: #ffffff;
-  --surface-2: #f2f4f8;
-  --surface-3: #e8ebf2;
-  --hover: rgba(15, 23, 42, 0.055);
-  --active-bg: #ffffff;
-  --text: #141722;
-  --muted: #52586a;
-  --faint: #687082;
-  --border: rgba(15, 23, 42, 0.085);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --bg: #f6f5f1;
+  --side: #efede8;
+  --surface: #fffefb;
+  --surface-2: #f4f2ed;
+  --surface-3: #e8e5de;
+  --hover: rgba(48, 40, 28, 0.05);
+  --active-bg: #fffefb;
+  --text: #1d1c1a;
+  --muted: #57534c;
+  --faint: #6f6b63;
+  --border: rgba(48, 40, 28, 0.09);
+  --border-strong: rgba(48, 40, 28, 0.17);
 
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.10);
-  --accent-ring: rgba(79, 70, 229, 0.20);
-  --accent-text: #ffffff;
+  --accent: #262522;
+  --accent-hover: #0f0e0d;
+  --accent-soft: rgba(38, 37, 34, 0.065);
+  --accent-ring: rgba(38, 37, 34, 0.13);
+  --accent-text: #fbfaf6;
 
-  --user-bubble: #eff1f5;
+  --user-bubble: #efede7;
   --user-border: var(--border);
 
-  --ok: #0d8a59;
-  --ok-soft: rgba(13, 138, 89, 0.11);
-  --bad: #d9383a;
-  --bad-soft: rgba(217, 56, 58, 0.11);
-  --warn: #b8680c;
-  --warn-soft: rgba(184, 104, 12, 0.12);
+  --ok: #2e7a55;
+  --ok-soft: rgba(46, 122, 85, 0.10);
+  --bad: #be4036;
+  --bad-soft: rgba(190, 64, 54, 0.10);
+  --warn: #9a6212;
+  --warn-soft: rgba(154, 98, 18, 0.11);
 
-  /* Distinct multi-agent identities */
+  --diff-add: #e9f3ec;
+  --diff-add-bar: #3f9b6c;
+  --diff-del: #f8eae7;
+  --diff-del-bar: #cf5a4a;
+  --diff-hunk: #f0eee8;
 
-  --diff-add: #e7f6ee;
-  --diff-add-bar: #22a06b;
-  --diff-del: #fdeceb;
-  --diff-del-bar: #e34935;
-  --diff-hunk: #eef2ff;
-
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 4px 12px rgba(15, 23, 42, 0.07), 0 20px 44px rgba(15, 23, 42, 0.10);
+  --shadow-xs: 0 1px 2px rgba(48, 36, 20, 0.05);
+  --shadow: 0 1px 2px rgba(48, 36, 20, 0.04), 0 4px 14px rgba(48, 36, 20, 0.05), 0 12px 32px rgba(48, 36, 20, 0.035);
+  --shadow-lg: 0 2px 6px rgba(48, 36, 20, 0.06), 0 14px 34px rgba(48, 36, 20, 0.09), 0 30px 60px rgba(48, 36, 20, 0.07);
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
@@ -48,87 +48,87 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1016;
-    --side: #0a0c10;
-    --surface: #151822;
-    --surface-2: #1c202d;
-    --surface-3: #252a3a;
-    --hover: rgba(255, 255, 255, 0.055);
-    --active-bg: #1a1e2b;
-    --text: #eceff6;
-    --muted: #9ba3b5;
-    --faint: #a3adbd;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.15);
+    --bg: #131312;
+    --side: #0e0e0d;
+    --surface: #1b1a18;
+    --surface-2: #22211f;
+    --surface-3: #2d2c28;
+    --hover: rgba(255, 248, 235, 0.05);
+    --active-bg: #201f1d;
+    --text: #edebe5;
+    --muted: #aaa69d;
+    --faint: #959188;
+    --border: rgba(255, 248, 235, 0.08);
+    --border-strong: rgba(255, 248, 235, 0.15);
 
-    --accent: #7c74ff;
-    --accent-hover: #9089ff;
-    --accent-soft: rgba(124, 116, 255, 0.16);
-    --accent-ring: rgba(124, 116, 255, 0.28);
-    --accent-text: #ffffff;
+    --accent: #edebe5;
+    --accent-hover: #ffffff;
+    --accent-soft: rgba(237, 235, 229, 0.09);
+    --accent-ring: rgba(237, 235, 229, 0.17);
+    --accent-text: #161614;
 
-    --user-bubble: #222634;
+    --user-bubble: #252421;
     --user-border: var(--border);
 
-    --ok: #3dd68c;
-    --ok-soft: rgba(61, 214, 140, 0.13);
-    --bad: #f87171;
-    --bad-soft: rgba(248, 113, 113, 0.14);
-    --warn: #f5b041;
-    --warn-soft: rgba(245, 176, 65, 0.14);
+    --ok: #6cc79a;
+    --ok-soft: rgba(108, 199, 154, 0.12);
+    --bad: #eb8378;
+    --bad-soft: rgba(235, 131, 120, 0.13);
+    --warn: #e2b061;
+    --warn-soft: rgba(226, 176, 97, 0.13);
 
-    --diff-add: rgba(34, 197, 94, 0.13);
-    --diff-add-bar: #22c55e;
-    --diff-del: rgba(239, 68, 68, 0.14);
-    --diff-del-bar: #ef4444;
-    --diff-hunk: rgba(124, 116, 255, 0.13);
+    --diff-add: rgba(108, 199, 154, 0.12);
+    --diff-add-bar: #5bb98a;
+    --diff-del: rgba(235, 131, 120, 0.13);
+    --diff-del-bar: #e0786c;
+    --diff-hunk: rgba(237, 235, 229, 0.06);
 
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 24px 56px rgba(0, 0, 0, 0.55);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45), 0 24px 56px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0e1016;
-  --side: #0a0c10;
-  --surface: #151822;
-  --surface-2: #1c202d;
-  --surface-3: #252a3a;
-  --hover: rgba(255, 255, 255, 0.055);
-  --active-bg: #1a1e2b;
-  --text: #eceff6;
-  --muted: #9ba3b5;
-  --faint: #a3adbd;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --bg: #131312;
+  --side: #0e0e0d;
+  --surface: #1b1a18;
+  --surface-2: #22211f;
+  --surface-3: #2d2c28;
+  --hover: rgba(255, 248, 235, 0.05);
+  --active-bg: #201f1d;
+  --text: #edebe5;
+  --muted: #aaa69d;
+  --faint: #959188;
+  --border: rgba(255, 248, 235, 0.08);
+  --border-strong: rgba(255, 248, 235, 0.15);
 
-  --accent: #7c74ff;
-  --accent-hover: #9089ff;
-  --accent-soft: rgba(124, 116, 255, 0.16);
-  --accent-ring: rgba(124, 116, 255, 0.28);
-  --accent-text: #ffffff;
+  --accent: #edebe5;
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(237, 235, 229, 0.09);
+  --accent-ring: rgba(237, 235, 229, 0.17);
+  --accent-text: #161614;
 
-  --user-bubble: #222634;
+  --user-bubble: #252421;
   --user-border: var(--border);
 
-  --ok: #3dd68c;
-  --ok-soft: rgba(61, 214, 140, 0.13);
-  --bad: #f87171;
-  --bad-soft: rgba(248, 113, 113, 0.14);
-  --warn: #f5b041;
-  --warn-soft: rgba(245, 176, 65, 0.14);
+  --ok: #6cc79a;
+  --ok-soft: rgba(108, 199, 154, 0.12);
+  --bad: #eb8378;
+  --bad-soft: rgba(235, 131, 120, 0.13);
+  --warn: #e2b061;
+  --warn-soft: rgba(226, 176, 97, 0.13);
 
-  --diff-add: rgba(34, 197, 94, 0.13);
-  --diff-add-bar: #22c55e;
-  --diff-del: rgba(239, 68, 68, 0.14);
-  --diff-del-bar: #ef4444;
-  --diff-hunk: rgba(124, 116, 255, 0.13);
+  --diff-add: rgba(108, 199, 154, 0.12);
+  --diff-add-bar: #5bb98a;
+  --diff-del: rgba(235, 131, 120, 0.13);
+  --diff-del-bar: #e0786c;
+  --diff-hunk: rgba(237, 235, 229, 0.06);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 24px 56px rgba(0, 0, 0, 0.55);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45), 0 24px 56px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -426,7 +426,7 @@ kbd {
   border-color: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+  box-shadow: var(--shadow-xs);
 }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, var(--border-strong)); }
@@ -1018,7 +1018,7 @@ pre.out {
   color: var(--accent-text);
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+  box-shadow: var(--shadow-xs);
 }
 .send:hover:not(:disabled) { background: var(--accent-hover); }
 .send:disabled { opacity: .35; cursor: default; box-shadow: none; }
@@ -1290,7 +1290,7 @@ dialog {
   width: min(520px, calc(100vw - 32px));
   box-shadow: var(--shadow-lg);
 }
-dialog::backdrop { background: rgba(10, 12, 20, 0.45); backdrop-filter: blur(4px); }
+dialog::backdrop { background: rgba(24, 20, 14, 0.38); backdrop-filter: blur(4px); }
 dialog form, .dlg-body { padding: 20px 22px; display: grid; gap: 13px; }
 dialog h3 { margin: 0;  font-weight: 650; display: flex; align-items: center; gap: 8px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
@@ -1335,3 +1335,37 @@ dialog .err { color: var(--bad);  min-height: 18px; }
   .topbar { padding: 10px 12px; flex-wrap: wrap; }
   .topbar .crumb { display: none; }
 }
+
+/* ================================================================ polish (paper & ink) */
+::selection { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+a { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
+
+/* ink buttons get a quiet lift instead of a colored glow */
+.btn.primary { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.18); }
+.send { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(0, 0, 0, 0.16); }
+.send:hover:not(:disabled) { transform: translateY(-0.5px); }
+
+/* avatars: tinted paper discs with a hairline ring, not flat grey dots */
+.av { box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted); }
+
+/* icons inside summaries / headings never grow to fill their box (an unsized <svg> defaults to 100%) */
+.evid summary > svg, .panel h4 > svg, .goal-h > svg, .ctx-title > svg, summary > svg { width: 15px; height: 15px; flex: none; }
+
+/* room header: members + shared instructions as one quiet card */
+.goal.room-head { padding: 10px 14px 8px; margin-bottom: 14px; box-shadow: var(--shadow-xs); }
+.goal.room-head .ctx-card { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent;
+  margin: 9px -14px 0; padding: 6px 14px 0; }
+.goal.room-head .ctx-title { font-weight: 600; }
+
+/* environment dialog rows (grid column may shrink, so long paths ellipsize instead of widening the dialog) */
+#dlg-env { width: min(620px, calc(100% - 34px)); }
+#dlg-env-body { grid-template-columns: minmax(0, 1fr); }
+.env-row { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); }
+.env-row .tag { min-width: 58px; justify-content: center; }
+.env-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+
+/* active tab: ink underline, text keeps the body color for calm contrast */
+.tab.on { color: var(--text); }
