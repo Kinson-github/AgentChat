@@ -233,9 +233,9 @@ def default_members(cfg) -> list[dict]:
     import shutil
 
     candidates = [
-        ("claude", {'name': 'claude', 'cli': 'claude', 'model': '', 'can_edit': True, 'web_search': True, 'explicit_only': False}),
-        ("agy", {"name": "gemini", "cli": "agy", "model": "", "web_search": True, "can_edit": True}),
-        ("codex", {"name": "gpt", "cli": "codex", "model": "", "web_search": True, "can_edit": True}),
+        ("claude", {'name': 'Claude', 'cli': 'claude', 'model': '', 'can_edit': True, 'web_search': True, 'explicit_only': False}),
+        ("agy", {"name": "Gemini", "cli": "agy", "model": "", "web_search": True, "can_edit": True}),
+        ("codex", {"name": "GPT", "cli": "codex", "model": "", "web_search": True, "can_edit": True}),
     ]
     available = [m for binary, m in candidates if shutil.which(binary)]
     if available:

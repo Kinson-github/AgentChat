@@ -653,17 +653,22 @@ async function renderNew() {
   const open = draft.open || {};
   let mode = draft.mode || "chat";
   const mems = (draft.members && draft.members.length ? draft.members : pi.chat_members || []).map(m => ({ ...m }));
-  if (!draft.claudeReady && mems.length === 2 && mems.some(m => m.name === "gpt" && m.cli === "codex") && mems.some(m => m.name === "gemini" && m.cli === "agy")) {
-    const c = pi.chat_members.find(m => m.name === "claude"); if (c) mems.push({ ...c });
+  if (!draft.claudeReady && mems.length === 2 && mems.some(m => m.name.toLowerCase() === "gpt" && m.cli === "codex") && mems.some(m => m.name.toLowerCase() === "gemini" && m.cli === "agy")) {
+    const c = pi.chat_members.find(m => m.name.toLowerCase() === "claude"); if (c) mems.push({ ...c });
   }
   if (!draft.claudeRegular) {
-    mems.forEach(m => { if (m.name === "claude" && m.explicit_only) m.explicit_only = false; });
+    mems.forEach(m => { if (m.name.toLowerCase() === "claude" && m.explicit_only) m.explicit_only = false; });
   }
   if (!draft.defaultsV2) {
     mems.forEach(m => { m.web_search = true; m.can_edit = true; });
   }
   let cdef = draft.cdef === "all" ? "all" : "none";
   let targets = Array.isArray(draft.targets) ? draft.targets : defaultStickyTargets(mems);
+  if (!draft.capsV1) {
+    const capMap = { claude: "Claude", gemini: "Gemini", gpt: "GPT" };
+    mems.forEach(m => { if (capMap[m.name]) m.name = capMap[m.name]; });
+    targets = targets.map(t => capMap[t] || t);
+  }
   const chat = mode === "chat";
   const memLabel = () => ICON.team + "成员设置";
 
@@ -716,7 +721,7 @@ async function renderNew() {
   }
 
   const goal = $("#goal", hero), panels = $("#panels", hero);
-  const saveDraft = () => store.set("draft:" + pid, { claudeReady: true, claudeRegular: true, defaultsV2: true, goal: goal.value, crit: ($("#crit", hero) || {}).value ?? draft.crit, ov, open, mode, members: mems, cdef, targets });
+  const saveDraft = () => store.set("draft:" + pid, { claudeReady: true, claudeRegular: true, defaultsV2: true, capsV1: true, goal: goal.value, crit: ($("#crit", hero) || {}).value ?? draft.crit, ov, open, mode, members: mems, cdef, targets });
 
   const syncHeroDispatch = () => renderStickyBar({
     bar: $("#hero-dispatch", hero),
@@ -787,8 +792,8 @@ async function renderNew() {
     });
     p.querySelector("#add-mem").onclick = () => {
       const taken = new Set(mems.map(m => m.name.toLowerCase()));
-      let n = 2, base = "gpt"; while (taken.has(base + n)) n++;
-      mems.push({ name: base + n, cli: base === "gpt" ? "codex" : "claude", model: "", web_search: true, can_edit: true });
+      let n = 2, base = "GPT"; while (taken.has((base + n).toLowerCase())) n++;
+      mems.push({ name: base + n, cli: base === "GPT" ? "codex" : "claude", model: "", web_search: true, can_edit: true });
       saveDraft(); renderPanels(); renderOpts(); syncHeroDispatch();
     };
     return p;
@@ -891,7 +896,7 @@ async function renderNew() {
         ? { goal: g, targets: validTargets, force_stop: forceStop, overrides: { mode: "chat", members: mems, chat_default: "none" } }
         : { goal: g, criteria: (draft.crit || "").trim(), force_stop: forceStop, overrides: { ...ov } };
       const r = await api(`projects/${pid}/sessions`, body);
-      store.set("draft:" + pid, { claudeReady: true, claudeRegular: true, defaultsV2: true, ov, open, mode, members: mems, cdef: "none", targets: validTargets });
+      store.set("draft:" + pid, { claudeReady: true, claudeRegular: true, defaultsV2: true, capsV1: true, ov, open, mode, members: mems, cdef: "none", targets: validTargets });
       store.set("targets:" + r.id, validTargets);
       store.set("lastProject", pid);
       await loadTree();
@@ -1266,7 +1271,7 @@ function flowEl() {
       const taken = new Set(curMembers.map(m => m.name.toLowerCase()));
       let n = 2; while (taken.has("gpt" + n)) n++;
       openMemberDialog({
-        member: { name: "gpt" + n, cli: "codex", model: "", can_edit: true, web_search: true, explicit_only: false },
+        member: { name: "GPT" + n, cli: "codex", model: "", can_edit: true, web_search: true, explicit_only: false },
         allMembers: curMembers,
         modelsByCli: pi.models || {},
         isNew: true,

@@ -58,8 +58,8 @@ def fork(app, body):
     cfg=app.cfg(body['project'])
     doc=search(app.home,dict(id=body["id"]))
     ov=dict(mode="chat",chat_default="none",members=[
-        dict(name="gpt",cli="codex",can_edit=False),dict(name="gemini",cli="agy",can_edit=False),
-        {'name': 'claude', 'cli': 'claude', 'model': '', 'can_edit': False, 'web_search': False, 'explicit_only': False}])
+        dict(name="GPT",cli="codex",can_edit=False),dict(name="Gemini",cli="agy",can_edit=False),
+        {'name': 'Claude', 'cli': 'claude', 'model': '', 'can_edit': False, 'web_search': False, 'explicit_only': False}])
     sid=new_session(cfg,"基于历史会话继续讨论",overrides=ov,title="续聊 · "+doc["title"][:72])
     d=session_dir(cfg,sid)
     # No execution, no recovered CLI credentials or old tool calls.
