@@ -18,7 +18,8 @@ def _doctor() -> int:
     print(f"  [{'OK' if git_bin else '!!'}] git         : {git_bin or 'NOT FOUND (required for diff/checkpoints)'}")
 
     has_wv = importlib.util.find_spec("webview") is not None
-    print(f"  [{'OK' if has_wv else '--'}] pywebview   : {'installed (native desktop window)' if has_wv else 'not installed (browser fallback; install with: pip install \".[desktop]\")'}")
+    wv_msg = 'installed (native desktop window)' if has_wv else 'not installed (browser fallback; install with: pip install ".[desktop]")'
+    print(f"  [{'OK' if has_wv else '--'}] pywebview   : {wv_msg}")
 
     clis = [
         ("claude", "Claude Code", "https://docs.anthropic.com/en/docs/claude-code"),
