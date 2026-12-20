@@ -9,7 +9,7 @@
 
 **AgentChat** 是一个开源、本地优先（Local-First）的桌面与命令行多模型协作工作台，让 **Claude Code (`claude`)**、**OpenAI Codex (`codex`)**、**Google Antigravity (`agy`)** 以及任意 **OpenAI 兼容 API / 本地 Ollama 模型** 在同一个 Git 仓库中像工程团队一样群聊协作；由 Harness 独立采集 **Git Diff、提交记录与测试结果** 作为客观证据，并在每次修改前自动保存本地安全快照。
 
-> [English README](README.md) · [使用说明](使用说明.md) · [安全模型 (SECURITY.md)](SECURITY.md) · [路线图 (ROADMAP.md)](ROADMAP.md)
+> [English README](README.md) · [使用说明](使用说明.md) · [安全模型 (SECURITY.md)](SECURITY.md)
 
 ---
 

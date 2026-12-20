@@ -10,7 +10,7 @@
 
 **AgentChat** is an open-source, local-first desktop and CLI studio that lets multiple AI coding agents — **Claude Code (`claude`)**, **OpenAI Codex CLI (`codex`)**, **Google Antigravity (`agy`)**, and any **OpenAI-compatible HTTP API or local Ollama model** — collaborate inside the same Git repository like a real engineering team. Instead of trusting model self-reports, the local harness independently collects **Git diffs, commits, and test outputs** as ground-truth evidence, backed by automatic local Git checkpoints and one-click rollback.
 
-> [中文文档 (README_zh.md)](README_zh.md) · [Security Model](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+> [中文文档 (README_zh.md)](README_zh.md) · [Security Model](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
