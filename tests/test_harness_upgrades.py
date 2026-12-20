@@ -202,5 +202,42 @@ class HarnessUpgradesTest(unittest.TestCase):
         self.assertTrue(ev["passed"], ev)
 
 
+class QuotaTests(unittest.TestCase):
+    """5h subscription quota: parsed from what each CLI reports, never from credential files."""
+
+    # Trimmed from a real `claude -p --output-format stream-json --verbose` run (2026-12-20).
+    CLAUDE_EVENT = {"status": "allowed", "resetsAt": 1797809400, "rateLimitType": "five_hour",
+                    "unifiedWindows": {"five_hour": {"utilization": 0.09, "resetsAt": 1797809400, "status": "allowed"},
+                                       "seven_day": {"utilization": 0.54, "resetsAt": 1798261200, "status": "allowed"}}}
+
+    def test_claude_rate_limit_event(self):
+        from agentchat.backends import claude_limits
+        got = claude_limits(self.CLAUDE_EVENT)
+        self.assertEqual(got["five_hour"], {"pct": 9.0, "resets_at": 1797809400, "status": "allowed"})
+        self.assertEqual(got["weekly"]["pct"], 54.0)
+        self.assertIsNone(claude_limits({"status": "allowed"}))
+
+    def test_codex_rollout_newest_reading_wins(self):
+        import datetime
+        from agentchat.backends import codex_limits
+        tid = "01a28cbf-b9ac-7650-82cc-ec71b040ec17"
+        with tempfile.TemporaryDirectory() as tmp:
+            day = Path(tmp) / f"{datetime.date.today():%Y/%m/%d}"
+            day.mkdir(parents=True)
+            def ev(pct):
+                return json.dumps({"type": "event_msg", "payload": {"type": "token_count", "rate_limits": {
+                    "limit_id": "codex", "primary": {"used_percent": pct, "window_minutes": 300, "resets_at": 1797755369},
+                    "secondary": {"used_percent": 31.0, "window_minutes": 10080, "resets_at": 1798323202}}}})
+            premium = json.dumps({"type": "event_msg", "payload": {"type": "token_count",
+                                  "rate_limits": {"limit_id": "premium", "primary": None, "secondary": None}}})
+            (day / f"rollout-2026-12-20T00-00-00-{tid}.jsonl").write_text(
+                "\n".join([ev(40.0), ev(62.0), premium]) + "\n", encoding="utf-8")
+            got = codex_limits(tid, root=Path(tmp))
+            self.assertEqual(got["five_hour"], {"pct": 62.0, "resets_at": 1797755369})
+            self.assertEqual(got["weekly"]["pct"], 31.0)
+            self.assertIsNone(codex_limits("other-thread", root=Path(tmp)))
+            self.assertIsNone(codex_limits("../*", root=Path(tmp)))
+
+
 if __name__ == "__main__":
     unittest.main()

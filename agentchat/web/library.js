@@ -3,12 +3,33 @@
 
 let _ctxExpanded = false;
 
+/* Subscription quota (5-hour window) for the member's CLI. Shared by every member on that CLI,
+   because the quota belongs to the account, not to the member. Returns null when unknown. */
+function quotaOf(cli, limits) {
+  const q = (limits || {})[cli], w = q && q.five_hour;
+  if (!w || typeof w.pct !== "number") return null;
+  const now = Date.now() / 1000;
+  const reset = w.resets_at && w.resets_at <= now;      // window rolled over since the reading
+  const left = w.resets_at ? Math.max(0, w.resets_at - now) : null;
+  const hm = left == null ? "" : `${Math.floor(left / 3600)}:${String(Math.floor(left % 3600 / 60)).padStart(2, "0")}`;
+  const wk = q.weekly && typeof q.weekly.pct === "number" && !(q.weekly.resets_at && q.weekly.resets_at <= now)
+    ? Math.round(q.weekly.pct) : null;
+  const pct = reset ? 0 : Math.min(100, Math.round(w.pct));
+  const level = reset ? "" : (pct >= 95 || w.status === "rejected") ? "bad" : pct >= 80 ? "warn" : "";
+  const label = reset ? "5h 已重置" : `5h ${pct}%` + (hm ? ` · ${hm} 后重置` : "") + (wk != null ? ` · 本周 ${wk}%` : "");
+  const tip = (reset ? "5h 窗口已重置" : `5h 窗口已用 ${pct}%`) + (wk != null ? ` · 本周已用 ${wk}%` : "") +
+    (q.at ? ` · 读数来自 ${ago(new Date(q.at * 1000).toISOString())}` : "");
+  return { pct, level, label, tip };
+}
+
 function showMemory() {
   const box = $("#memory-box"), d = S.sess;
   if (!box || !d) return;
   const entries = Object.entries(d.context || {});
   const hasNote = !!(d.note && d.note.trim());
-  const anyFail = entries.some(([, v]) => v.ok === false);
+  const cliOf = name => (d.context[name] || {}).cli || ((d.settings?.members || []).find(m => m.name === name) || {}).cli;
+  const quota = Object.fromEntries(entries.map(([name]) => [name, quotaOf(cliOf(name), d.limits)]));
+  const anyFail = entries.some(([name, v]) => v.ok === false || quota[name]?.level === "bad");
 
   const pills = entries.map(([name, v]) => {
     const usage = v.usage || {};
@@ -24,10 +45,13 @@ function showMemory() {
     if (v.hits) parts.push(`缓存命中 ${v.hits}`);
     if (cached) parts.push(`模型缓存 ${cached.toLocaleString(uiLanguage)} tok`);
     if (v.ok === false) parts.push("上次调用失败");
+    const q = quota[name];
     return `<span class="ctx-pill" title="${esc(parts.join(" · "))}">` +
       `<b>${esc(name)}</b>` +
       `<span class="ctx-bar"><i style="width:${pct}%;background:${barColor}"></i></span>` +
       `<span>${esc(parts.join(" · "))}</span>` +
+      (q ? `<span class="ctx-quota ${q.level}" title="${esc(q.tip)}">` +
+        `<span class="ctx-bar"><i style="width:${q.pct}%"></i></span>${esc(q.label)}</span>` : "") +
       `</span>`;
   }).join("");
 
@@ -58,16 +82,14 @@ function showMemory() {
 
   $("#edit-note", box).onclick = async () => {
     const route = S.route;
-    const text = window.askInput
-      ? await window.askInput({
-          title: "编辑共享固定约束",
-          desc: "所有成员每轮都会收到此内容（最多 1,600 字）。保存后将自动重建各成员的上下文。",
-          value: d.note || "",
-          multiline: true,
-          maxLen: 1600,
-          placeholder: "例如：\n- 任务目标：优化首屏渲染性能\n- 禁止改动：agentchat/evidence.py\n- 验收标准：单元测试全部通过",
-        })
-      : prompt("所有成员每轮都会收到，最多 1600 字。保存后重建各成员上下文。", d.note || "");
+    const text = await askInput({
+      title: "编辑共享固定约束",
+      desc: "所有成员每轮都会收到此内容（最多 1,600 字）。保存后将自动重建各成员的上下文。",
+      value: d.note || "",
+      multiline: true,
+      maxLen: 1600,
+      placeholder: "例如：\n- 任务目标：优化首屏渲染性能\n- 禁止改动：agentchat/evidence.py\n- 验收标准：单元测试全部通过",
+    });
     if (text === null || text === d.note) return;
     try {
       await api("projects/" + route.pid + "/sessions/" + route.sid + "/note", { text });

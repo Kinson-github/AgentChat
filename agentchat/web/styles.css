@@ -1,26 +1,26 @@
-/* Palette: "paper & ink". Warm neutrals instead of pure black/white; depth comes from soft layered
+/* Palettes: white (default), "paper" (warm), dark. Ink accent throughout; depth comes from soft layered
    shadows and hairline borders, not from color. Status colors stay (muted) because they carry meaning. */
 :root {
-  --bg: #f6f5f1;
-  --side: #efede8;
-  --surface: #fffefb;
-  --surface-2: #f4f2ed;
-  --surface-3: #e8e5de;
-  --hover: rgba(48, 40, 28, 0.05);
-  --active-bg: #fffefb;
-  --text: #1d1c1a;
-  --muted: #57534c;
-  --faint: #6f6b63;
-  --border: rgba(48, 40, 28, 0.09);
-  --border-strong: rgba(48, 40, 28, 0.17);
+  --bg: #fdfdfd;
+  --side: #f6f6f6;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-3: #e9e9e9;
+  --hover: rgba(0, 0, 0, 0.04);
+  --active-bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #525252;
+  --faint: #6b6b6b;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.15);
 
-  --accent: #262522;
-  --accent-hover: #0f0e0d;
-  --accent-soft: rgba(38, 37, 34, 0.065);
-  --accent-ring: rgba(38, 37, 34, 0.13);
-  --accent-text: #fbfaf6;
+  --accent: #1f1f1e;
+  --accent-hover: #000000;
+  --accent-soft: rgba(31, 31, 30, 0.06);
+  --accent-ring: rgba(31, 31, 30, 0.13);
+  --accent-text: #ffffff;
 
-  --user-bubble: #efede7;
+  --user-bubble: #f3f3f3;
   --user-border: var(--border);
 
   --ok: #2e7a55;
@@ -34,20 +34,57 @@
   --diff-add-bar: #3f9b6c;
   --diff-del: #f8eae7;
   --diff-del-bar: #cf5a4a;
-  --diff-hunk: #f0eee8;
+  --diff-hunk: #f3f3f3;
 
-  --shadow-xs: 0 1px 2px rgba(48, 36, 20, 0.05);
-  --shadow: 0 1px 2px rgba(48, 36, 20, 0.04), 0 4px 14px rgba(48, 36, 20, 0.05), 0 12px 32px rgba(48, 36, 20, 0.035);
-  --shadow-lg: 0 2px 6px rgba(48, 36, 20, 0.06), 0 14px 34px rgba(48, 36, 20, 0.09), 0 30px 60px rgba(48, 36, 20, 0.07);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.035);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.06), 0 14px 34px rgba(0, 0, 0, 0.09), 0 30px 60px rgba(0, 0, 0, 0.07);
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
   --sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
   color-scheme: light;
 }
+:root[data-theme="paper"] {
+  --bg: #f9f8f5;
+  --side: #f3f2ee;
+  --surface: #fffefc;
+  --surface-2: #f6f5f1;
+  --surface-3: #eae8e3;
+  --hover: rgba(48, 40, 28, 0.045);
+  --active-bg: #fffefc;
+  --text: #1d1c1a;
+  --muted: #57534c;
+  --faint: #6f6b63;
+  --border: rgba(48, 40, 28, 0.085);
+  --border-strong: rgba(48, 40, 28, 0.16);
+  --accent: #262522;
+  --accent-hover: #0f0e0d;
+  --accent-soft: rgba(38, 37, 34, 0.06);
+  --accent-ring: rgba(38, 37, 34, 0.13);
+  --accent-text: #fbfaf6;
+  --user-bubble: #f2f1ec;
+  --user-border: var(--border);
+  --ok: #2e7a55;
+  --ok-soft: rgba(46, 122, 85, 0.10);
+  --bad: #be4036;
+  --bad-soft: rgba(190, 64, 54, 0.10);
+  --warn: #9a6212;
+  --warn-soft: rgba(154, 98, 18, 0.11);
+  --diff-add: #e9f3ec;
+  --diff-add-bar: #3f9b6c;
+  --diff-del: #f8eae7;
+  --diff-del-bar: #cf5a4a;
+  --diff-hunk: #f3f2ee;
+  --shadow-xs: 0 1px 2px rgba(48, 36, 20, 0.05);
+  --shadow: 0 1px 2px rgba(48, 36, 20, 0.04), 0 4px 14px rgba(48, 36, 20, 0.05), 0 12px 32px rgba(48, 36, 20, 0.035);
+  --shadow-lg: 0 2px 6px rgba(48, 36, 20, 0.06), 0 14px 34px rgba(48, 36, 20, 0.09), 0 30px 60px rgba(48, 36, 20, 0.07);
+  color-scheme: light;
+}
+
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
     --bg: #131312;
     --side: #0e0e0d;
     --surface: #1b1a18;
@@ -533,6 +570,12 @@ kbd {
 .ctx-pill b { color: var(--text); font-weight: 600; }
 .ctx-bar { width: 36px; height: 4.5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; display: inline-block; }
 .ctx-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+/* 5-hour subscription quota, set apart from the context figures by a hairline */
+.ctx-quota { display: inline-flex; align-items: center; gap: 5px; padding-left: 7px; margin-left: 1px;
+  border-left: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.ctx-quota .ctx-bar > i { background: var(--muted); }
+.ctx-quota.warn { color: var(--warn); } .ctx-quota.warn .ctx-bar > i { background: var(--warn); }
+.ctx-quota.bad { color: var(--bad); } .ctx-quota.bad .ctx-bar > i { background: var(--bad); }
 
 .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .flow.inline-flow { margin-top: 0; }
@@ -1046,32 +1089,36 @@ pre.out {
 
 /* @ mentions + quotes + message hover actions */
 .msg, .user-row { position: relative; }
+/* Actions sit just below the message, aligned with its text, in the gap between messages:
+   nothing covers the header or the time, and showing them never shifts the layout. */
 .hov {
   position: absolute;
-  top: -8px;
-  right: 8px;
-  display: none;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  box-shadow: var(--shadow);
+  left: 47px;
+  bottom: -15px;
+  display: flex;
+  gap: 1px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity .12s ease, transform .12s ease, visibility 0s .12s;
   z-index: 2;
 }
-.msg:hover > .hov, .user-row:hover > .hov { display: flex; }
-.user-row > .hov { right: 6px; top: -12px; }
+.msg:hover > .hov, .user-row:hover > .hov, .msg:focus-within > .hov, .user-row:focus-within > .hov {
+  opacity: 1; visibility: visible; transform: none; transition: opacity .12s ease, transform .12s ease;
+}
+.user-row > .hov { left: auto; right: 4px; bottom: -22px; }
 .hov button {
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
   border: 0;
   background: transparent;
-  color: var(--muted);
-  
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 6px;
+  color: var(--faint);
+  border-radius: 7px;
   cursor: pointer;
 }
-.hov button:hover { background: var(--surface-2); color: var(--text); }
+.hov button:hover { background: var(--hover); color: var(--text); }
 
 .mention {
   color: var(--accent);
@@ -1369,3 +1416,57 @@ a:hover { text-decoration-color: currentColor; }
 
 /* active tab: ink underline, text keeps the body color for calm contrast */
 .tab.on { color: var(--text); }
+
+/* ================================================================ launch splash */
+#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--bg);
+  transition: opacity .4s ease, visibility 0s .4s; }
+#splash.out { opacity: 0; visibility: hidden; }
+#splash.out .splash-mark { transform: scale(1.035); filter: blur(1.5px); }
+.splash-mark { display: grid; justify-items: center; gap: 6px; margin-top: -4vh;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
+.splash-mark svg { overflow: visible; }
+.splashing #app { opacity: 0; }
+#app { transition: opacity .35s ease .05s; }
+
+/* Strokes are drawn like a brush: round ends, hidden until they start (a round cap on an empty dash is a dot). */
+#splash circle:not(.sp-dot):not(.sp-void) { fill: none; stroke-linecap: round; stroke-dasharray: 1.02 2; stroke-dashoffset: 1.02; opacity: 0; }
+#splash .sp-void { fill: url(#sp-void); stroke: none; opacity: 0; animation: sp-fade .6s ease .95s forwards; }
+/* The band touches down thin and presses to full width as it goes round; a fine lead line runs just ahead of it. */
+#splash .sp-lead { stroke: var(--text); animation: sp-draw .78s cubic-bezier(.55,0,.25,1) .3s forwards; }
+#splash .sp-ring { stroke: var(--text); animation: sp-brush .86s cubic-bezier(.55,0,.25,1) .36s forwards; }
+#splash .sp-edge { stroke: var(--bg); animation: sp-draw .7s cubic-bezier(.6,0,.2,1) .6s forwards; }
+#splash .sp-halo { stroke: var(--faint); stroke-opacity: .7; animation: sp-draw 1s cubic-bezier(.5,0,.2,1) .45s forwards; }
+#splash .sp-halo2 { stroke-opacity: .4; animation-delay: .55s; }
+#splash .sp-dot { fill: var(--text); }
+.splash-word { font-weight: 650; font-size: 17px; letter-spacing: .5em; text-indent: .5em; color: var(--text);
+  opacity: 0; animation: sp-word .7s cubic-bezier(.2,.7,.2,1) 1s forwards; }
+
+@keyframes sp-draw { 0% { opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes sp-brush { 0% { opacity: 0; stroke-width: 2.2; } 6% { opacity: 1; } 60% { stroke-width: 8.4; }
+  100% { stroke-dashoffset: 0; stroke-width: 9; opacity: 1; } }
+@keyframes sp-fade { to { opacity: 1; } }
+@keyframes sp-word { to { opacity: .9; letter-spacing: .18em; text-indent: .18em; } }
+/* ================================================================ confirm dialog (replaces window.confirm) */
+.dlg-confirm { width: min(400px, calc(100% - 34px)); }
+.dlg-confirm form { gap: 10px; padding: 22px 22px 18px; }
+.dlg-confirm h3 { font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.dlg-confirm-desc { color: var(--muted); font-size: 13px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.dlg-confirm .actions { margin-top: 8px; }
+.btn.danger-solid { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; box-shadow: var(--shadow-xs); }
+.btn.danger-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 88%, #000); border-color: color-mix(in srgb, var(--bad) 88%, #000); }
+:root[data-theme="dark"] .btn.danger-solid { color: #1b1a18; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .btn.danger-solid { color: #1b1a18; } }
+/* ================================================================ theme menu */
+.theme-menu { position: fixed; z-index: 500; width: 168px; padding: 5px; display: grid; gap: 1px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-lg);
+  animation: tm-in .14s ease-out; }
+.theme-menu button { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 0; border-radius: 8px;
+  background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.theme-menu button:hover, .theme-menu button:focus-visible { background: var(--hover); outline: none; }
+.theme-menu .ck { margin-left: auto; color: var(--muted); }
+.theme-menu .sw { width: 16px; height: 16px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.16); }
+.sw-light { background: #ffffff; }
+.sw-paper { background: #f6f3ea; }
+.sw-dark { background: #1b1a18; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18) !important; }
+.sw-system { background: linear-gradient(135deg, #ffffff 50%, #1b1a18 50%); }
+@keyframes tm-in { from { opacity: 0; transform: translateY(4px); } }

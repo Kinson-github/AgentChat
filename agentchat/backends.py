@@ -18,6 +18,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -35,6 +36,73 @@ class TurnResult:
     actions: list[dict] = field(default_factory=list)   # tool calls seen in the CLI's own event stream
     meta: dict = field(default_factory=dict)
     error: str | None = None
+
+
+# ----------------------------------------------------------------------------- rate limits
+# Subscription quota (5-hour and weekly windows) is per account, so it is reported per CLI.
+# Shape: {"five_hour": {"pct": 9.0, "resets_at": <epoch s>}, "weekly": {...}, "at": <epoch s>}
+def _window(pct, resets_at, status=None) -> dict | None:
+    if not isinstance(pct, (int, float)):
+        return None
+    w = {"pct": round(float(pct), 1), "resets_at": resets_at if isinstance(resets_at, (int, float)) else None}
+    if status:
+        w["status"] = str(status)
+    return w
+
+
+def claude_limits(info: dict) -> dict | None:
+    """From a stream-json `rate_limit_event`; utilization there is a 0–1 fraction."""
+    if not isinstance(info, dict):
+        return None
+    out = {}
+    wins = info.get("unifiedWindows") or {}
+    for src, dst in (("five_hour", "five_hour"), ("seven_day", "weekly")):
+        w = wins.get(src)
+        if isinstance(w, dict) and isinstance(w.get("utilization"), (int, float)):
+            out[dst] = _window(w["utilization"] * 100, w.get("resetsAt"), w.get("status"))
+    if "five_hour" not in out and info.get("rateLimitType") == "five_hour" \
+            and isinstance(info.get("utilization"), (int, float)):
+        out["five_hour"] = _window(info["utilization"] * 100, info.get("resetsAt"), info.get("status"))
+    return out or None
+
+
+def codex_limits(thread_id: str | None, root: Path | None = None) -> dict | None:
+    """`codex exec --json` does not stream quota, but Codex's own session log (rollout file) records
+    `rate_limits` on every token_count event. Read the newest one for this thread; never auth files."""
+    if not thread_id or any(c in thread_id for c in "/\\*?["):
+        return None
+    import datetime as _dt
+    root = root or Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions"
+    today = _dt.date.today()
+    files = [f for k in (0, -1, 1) for f in
+             (root / f"{today + _dt.timedelta(days=k):%Y/%m/%d}").glob(f"rollout-*{thread_id}.jsonl")]
+    if not files:
+        return None
+    try:
+        with open(max(files, key=lambda f: f.stat().st_mtime), "rb") as fh:
+            fh.seek(0, 2)
+            fh.seek(max(0, fh.tell() - 512 * 1024))
+            lines = fh.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        if '"rate_limits"' not in line:
+            continue
+        try:
+            rl = (json.loads(line).get("payload") or {}).get("rate_limits") or {}
+        except ValueError:
+            continue
+        out = {}
+        for w in (rl.get("primary"), rl.get("secondary")):
+            if not isinstance(w, dict):
+                continue
+            mins = w.get("window_minutes")
+            key = "five_hour" if mins == 300 else "weekly" if mins == 10080 else None
+            if key and key not in out:
+                out[key] = _window(w.get("used_percent"), w.get("resets_at"))
+        if out:
+            return out
+    return None
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -203,6 +271,8 @@ def run_claude(agent: AgentCfg, kind: str, prompt: str, system: str, cwd: Path, 
                     a = st["pending"].pop(c["tool_use_id"])
                     a["is_error"] = bool(c.get("is_error"))
                     a["result"] = _short(c.get("content"), 600)
+        elif t == "rate_limit_event":
+            st["limits"] = claude_limits(ev.get("rate_limit_info")) or st.get("limits")
         elif t == "result":
             st["result"] = ev
             st["sid"] = ev.get("session_id") or st["sid"]
@@ -214,6 +284,8 @@ def run_claude(agent: AgentCfg, kind: str, prompt: str, system: str, cwd: Path, 
     meta = {"cli": "claude", "model": agent.model, "exit_code": code,
             "usage": r.get("usage") or {}, "cost_usd": r.get("total_cost_usd"), "num_turns": r.get("num_turns"),
             "permission_denials": [_short(d, 300) for d in r.get("permission_denials", [])]}
+    if st.get("limits"):
+        meta["limits"] = {**st["limits"], "at": round(time.time())}
     err = None if ok else ("timeout" if timed_out else (text or stderr[-2000:] or f"exit {code}"))
     return TurnResult(ok, text or "", st["sid"], actions, meta, err)
 
@@ -302,6 +374,9 @@ def run_codex(agent: AgentCfg, kind: str, prompt: str, system: str, cwd: Path, *
     ok = code == 0 and not timed_out and st["error"] is None and bool(text)
     meta = {"cli": "codex", "model": agent.model, "exit_code": code, "usage": st["usage"],
             "sandbox": codex_sandbox(kind)}
+    limits = None if ephemeral else codex_limits(st["sid"])
+    if limits:
+        meta["limits"] = {**limits, "at": round(time.time())}
     err = None if ok else ("timeout" if timed_out else (st["error"] or stderr[-2000:] or f"exit {code}"))
     return TurnResult(ok, text, st["sid"], actions, meta, err)
 

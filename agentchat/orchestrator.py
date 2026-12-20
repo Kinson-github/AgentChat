@@ -513,6 +513,9 @@ class Orchestrator:
                 run["active"] = None
                 self.state.save()
         dur = round(time.time() - t0, 3)
+        if res.meta.get("limits"):   # account quota is per CLI, shared by every member on that CLI
+            self.state.data.setdefault("limits", {})[agent.cli] = res.meta["limits"]
+            self.state.save()
         ctx_snap = None
         if not ephemeral:
             stats = self.state.data.get("context", {}).get(agent.name)

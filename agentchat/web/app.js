@@ -50,6 +50,26 @@ async function api(path, body, signal) {
   return j;
 }
 
+// In-app replacement for window.confirm(): same look as the other dialogs, centered, no "<host> says" header.
+// Destructive actions get a red button and start with focus on Cancel, so a stray Enter never deletes.
+function askConfirm({ title, desc = "", okText = "确定", danger = false }) {
+  return new Promise(resolve => {
+    const dlg = $("#dlg-confirm"), ok = $("#dlg-confirm-ok"), cancel = $("#dlg-confirm-cancel");
+    $("#dlg-confirm-title").textContent = title;
+    const d = $("#dlg-confirm-desc");
+    d.textContent = desc;
+    d.style.display = desc ? "" : "none";
+    ok.textContent = okText;
+    ok.className = "btn " + (danger ? "danger-solid" : "primary");
+    const finish = v => { dlg.onclose = null; if (dlg.open) dlg.close(); resolve(v); };
+    cancel.onclick = () => finish(false);
+    $("#form-confirm").onsubmit = e => { e.preventDefault(); finish(true); };
+    dlg.onclose = () => resolve(false);
+    dlg.showModal();
+    (danger ? cancel : ok).focus();
+  });
+}
+
 function askInput({ title, desc = "", value = "", multiline = false, maxLen = 0, placeholder = "", okText = "保存" }) {
   return new Promise(resolve => {
     const dlg = $("#dlg-input"), slot = $("#dlg-input-slot");
@@ -94,6 +114,7 @@ const KIND = { planner: "策划", executor: "执行", reviewer: "审核", generi
 const CLI_LABEL = { claude: "Claude Code", codex: "Codex", agy: "Antigravity", api: "API / Ollama" };
 const LIVE = new Set(["running", "starting", "waiting", "sleeping"]);
 const ICON = {
+unlist: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9.5 13h5"/></svg>',
   pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2v2H6v-2Z"/></svg>',
   plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
   chev: '<svg width="16" height="16" class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
@@ -355,8 +376,31 @@ async function loadTree(force = true) {
   if (force || sig !== S.treeSig) renderNav();
   S.treeSig = sig;
 }
+// Take a project off the list. Nothing on disk changes; Undo adds it back from its config file.
+async function removeProject(p) {
+  if (!await askConfirm({ title: "从列表移除这个项目？", okText: "移除",
+    desc: `「${p.name}」\n` + "只是不再显示在侧栏。磁盘上的文件夹和聊天记录都会保留，以后可以重新添加回来。" })) return;
+  try { await api(`projects/${p.id}`, { remove: true }); } catch (e) { return toast(e.message); }
+  if (store.get("lastProject") === p.id) store.set("lastProject", null);
+  if (S.route?.pid === p.id) { stopPolling(); go("#/new"); }
+  await loadTree();
+  toast("已从列表移除", 12000, {
+    label: "撤销",
+    run: async () => {
+      try {
+        const back = await api("projects", { path: p.config, name: p.name });
+        if (p.pinned) await api(`projects/${back.id}`, { pinned: true });
+        await loadTree();
+        toast("已恢复", 1800);
+      } catch (e) { toast(e.message, 5000); }
+    },
+  });
+}
+
 async function deleteChat(projectId, sessionId, button) {
-  if (!confirm("删除此会话？可立即撤销，项目文件不会删除。")) return;
+  const title = S.tree?.projects?.find(p => p.id === projectId)?.sessions.find(x => x.id === sessionId)?.title || "";
+  if (!await askConfirm({ title: "删除这个会话？", danger: true, okText: "删除",
+    desc: (title ? `「${title.slice(0, 40)}${title.length > 40 ? "…" : ""}」\n` : "") + "只删除聊天记录，项目里的代码和文件不受影响。删除后 12 秒内可以撤销。" })) return;
   button.disabled = true;
   const path = "projects/" + encodeURIComponent(projectId) + "/sessions/" + encodeURIComponent(sessionId);
   try {
@@ -442,6 +486,7 @@ function renderNav() {
           <span class="tools">
             <button class="icon-btn" data-a="new" title="在此项目新建会话">${ICON.plus}</button>
             <button class="icon-btn ${p.pinned ? "pin-on" : ""}" data-a="pin" title="${p.pinned ? "取消固定" : "固定项目"}">${ICON.pin}</button>
+            <button class="icon-btn" data-a="remove" title="从列表移除（不删除文件）">${ICON.unlist}</button>
           </span></div>
         <div class="sess-list"></div></div>`);
       const head = el.querySelector(".proj-head");
@@ -453,6 +498,7 @@ function renderNav() {
           try { await api(`projects/${p.id}`, { pinned: !p.pinned }); await loadTree(); toast(p.pinned ? "已取消固定" : "已固定到顶部"); } catch (e) { toast(e.message); }
           return;
         }
+        if (a && a.dataset.a === "remove") { ev.stopPropagation(); removeProject(p); return; }
         S.closed[p.id] = !S.closed[p.id]; store.set("closed", S.closed); renderNav();
       });
       const listEl = el.querySelector(".sess-list");
@@ -475,12 +521,30 @@ $("#show-archived").addEventListener("click", () => {
 $("#show-archived").classList.toggle("pin-on", S.showArchived);
 $("#new-session").addEventListener("click", () => go(`#/new/${encodeURIComponent((S.route && S.route.pid) || "")}`));
 $("#collapse").addEventListener("click", () => { $("#app").classList.toggle("collapsed"); $("#app").classList.remove("drawer"); });
-$("#theme").addEventListener("click", () => {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  store.set("theme", next);
-  toast(next === "dark" ? "已切换为深色主题" : "已切换为浅色主题", 1600);
+// Theme picker: a small menu above the moon button. "system" = no data-theme (white by day, dark by night).
+const THEMES = [["system", "跟随系统"], ["light", "明亮"], ["paper", "纸感"], ["dark", "深色"]];
+$("#theme").addEventListener("click", e => {
+  e.stopPropagation();
+  const old = $("#theme-menu");
+  if (old) return old.remove();
+  const cur = document.documentElement.dataset.theme || "system";
+  const menu = h(`<div id="theme-menu" class="theme-menu" role="menu">${THEMES.map(([id, label]) =>
+    `<button type="button" role="menuitemradio" aria-checked="${id === cur}" data-t="${id}"><span class="sw sw-${id}"></span><span>${label}</span>${id === cur ? '<span class="ck">✓</span>' : ""}</button>`).join("")}</div>`);
+  const r = $("#theme").getBoundingClientRect();
+  menu.style.left = Math.max(8, r.right - 168) + "px";
+  menu.style.bottom = (innerHeight - r.top + 6) + "px";
+  document.body.append(menu);
+  menu.onclick = ev => {
+    const b = ev.target.closest("button[data-t]");
+    if (!b) return;
+    const t = b.dataset.t;
+    if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    store.set("theme", t === "system" ? null : t);
+    menu.remove();
+  };
+  const close = ev => { if (!menu.contains(ev.target) || ev.key === "Escape") { menu.remove(); off(); } };
+  const off = () => { removeEventListener("pointerdown", close, true); removeEventListener("keydown", close, true); };
+  setTimeout(() => { addEventListener("pointerdown", close, true); addEventListener("keydown", close, true); });
 });
 if (store.get("theme")) document.documentElement.dataset.theme = store.get("theme");
 document.addEventListener("keydown", e => {
@@ -873,9 +937,7 @@ async function renderNew() {
     if (v === "__open") { e.target.value = pid; return addProjectDialog(); }
     if (v === "__remove") {
       e.target.value = pid;
-      if (!confirm(`从列表移除「${proj(pid).name}」？\n\n仅从侧栏隐藏，磁盘文件夹与历史会话记录均不会删除。`)) return;
-      await api(`projects/${pid}`, { remove: true }); store.set("lastProject", null);
-      await loadTree(); toast("已从列表移除"); return go("#/new");
+      return removeProject(proj(pid));
     }
     store.set("lastProject", v); go(`#/new/${encodeURIComponent(v)}`);
   });
@@ -903,7 +965,8 @@ async function renderNew() {
       go(`#/s/${encodeURIComponent(pid)}/${encodeURIComponent(r.id)}`);
     } catch (e) {
       btn.disabled = false;
-      if (e.code === "session_active" && confirm(e.message + "\n\n是否立即停止旧会话并启动本次新会话？")) {
+      if (e.code === "session_active" && await askConfirm({ title: "已有会话在运行", danger: true, okText: "停止并开始",
+        desc: e.message + "\n要停止它，开始这个新会话吗？" })) {
         return start(true);
       }
       toast(e.message, 5000);
@@ -1028,7 +1091,8 @@ function renderTop() {
   $("#s-pin").onclick = async () => { await act("update", { pinned: !d.meta.pinned }); d.meta.pinned = !d.meta.pinned; renderTop(); loadTree(); };
   $("#s-arch").onclick = async () => { await act("update", { archived: !d.meta.archived }); d.meta.archived = !d.meta.archived; renderTop(); loadTree(); toast(d.meta.archived ? "已归档" : "已取消归档"); };
   if ($("#s-pause")) $("#s-pause").onclick = async () => { await act("pause"); toast("当前发言结束后将自动暂停"); };
-  if ($("#s-stop")) $("#s-stop").onclick = async () => { if (!confirm("确定立即停止？正在发言的成员将被中断，工作区可能留下未提交的改动。")) return; await act("stop"); toast("已停止运行"); kick(); };
+  if ($("#s-stop")) $("#s-stop").onclick = async () => { if (!await askConfirm({ title: "现在停止？", danger: true, okText: "停止",
+    desc: "正在发言的成员会被打断，工作区里可能留下还没提交的改动。" })) return; await act("stop"); toast("已停止运行"); kick(); };
   if ($("#s-resume")) $("#s-resume").onclick = async () => { try { await act("continue", {}); toast("已继续运行"); kick(); } catch (e) { toast(e.message, 4000); } };
   const doRename = async () => {
     const t = await askInput({ title: "重命名会话", value: d.meta.title, maxLen: 80 });
@@ -1411,9 +1475,15 @@ function mentionHl(escaped) {
   if (!names.length) return escaped;
   return escaped.replace(new RegExp(`@(${names.join("|")}|all|\\u6240\\u6709\\u4eba|\\u5927\\u5bb6)(?![\\w-])`, "gi"), `<span class="mention">@$1</span>`);
 }
+const HOV_ICON = {
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',
+  quote: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H6a2 2 0 0 0-2 2v3h5v-3M9 9v3c0 2.5-1.5 4-4 5"/><path d="M20 7h-3a2 2 0 0 0-2 2v3h5v-3M20 9v3c0 2.5-1.5 4-4 5"/></svg>',
+  at: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.5v4.6a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/></svg>',
+};
 function withTools(el, r, canMention) {
   el.dataset.rid = r.id;
-  const tools = h(`<div class="hov"><button data-a="c" title="复制全文">复制</button><button data-a="q" title="引用消息（先选中文字则只引用选中部分）">引用</button>${canMention ? `<button data-a="m" title="在输入框 @ 点名">@${esc(r.role)}</button>` : ""}</div>`);
+  // Quiet icon row under the message (never over the header/time); labels live in the tooltips.
+  const tools = h(`<div class="hov"><button data-a="c" title="复制全文" aria-label="复制全文">${HOV_ICON.copy}</button><button data-a="q" title="引用消息（先选中文字则只引用选中部分）" aria-label="引用消息">${HOV_ICON.quote}</button>${canMention ? `<button data-a="m" title="在输入框 @ 点名 ${esc(r.role)}" aria-label="@ ${esc(r.role)}">${HOV_ICON.at}</button>` : ""}</div>`);
   tools.addEventListener("mousedown", e => e.preventDefault());
   tools.querySelector('[data-a="c"]').onclick = () => copyText(r.text || "", "消息内容已复制");
   tools.querySelector('[data-a="q"]').onclick = () => {
@@ -1798,7 +1868,8 @@ async function renderTrace() {
     if (!live && !isChat() && data.last_checkpoint && S.sess.status !== "done" && S.sess.status !== "new") {
       const rr = h(`<button class="btn sm danger" style="margin-left:auto">回滚并续跑</button>`);
       rr.onclick = async () => {
-        if (!confirm("确定先回滚到最近一次快照 (last_checkpoint) 再继续运行？")) return;
+        if (!await askConfirm({ title: "回滚到最近的快照，再继续运行？", danger: true, okText: "回滚并续跑",
+          desc: "工作区会回到最近一次安全快照时的状态。" })) return;
         try {
           await api(`projects/${route.pid}/sessions/${route.sid}/continue`, { rollback: true });
           toast("已回滚并继续运行");
@@ -1813,7 +1884,8 @@ async function renderTrace() {
       cps.forEach(cp => {
         const row = h(`<div class="commit" style="align-items:center"><span class="sha">${esc(cp.commit.slice(0, 8))}</span><span class="s mono" style="">${esc(cp.ref.replace("refs/agentchat/checkpoints/", ""))}<div class="faint" style="margin-top:1px">${esc(cp.subject)}</div></span><button class="btn sm danger" ${live ? "disabled" : ""}>回滚</button></div>`);
         row.querySelector("button").onclick = async () => {
-          if (!confirm(`确定回滚到快照 ${cp.ref}？\n\n回滚前会自动创建一份 before-rollback 安全备份。`)) return;
+          if (!await askConfirm({ title: `回滚到快照 ${cp.commit.slice(0, 8)}？`, danger: true, okText: "回滚",
+            desc: "回滚前会先自动备份当前状态（before-rollback），需要时还能回来。" })) return;
           try {
             await api(`projects/${route.pid}/sessions/${route.sid}/rollback`, { ref: cp.ref });
             toast("已回滚至 " + cp.commit.slice(0, 8));

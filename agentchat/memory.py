@@ -239,7 +239,7 @@ def build(room, agent, instruction, review=False):
                 os.replace(tmp,path)
             intro += "## 共享历史摘录（仅作背景，保留原消息编号）\n"+summary+"\n\n"
     prompt = clip(intro+turn_prompt(delta,instruction,name),budget)
-    stats[name] = dict(budget=budget, sent=len(prompt), occupancy=prior+len(prompt),
+    stats[name] = dict(cli=agent.cli, budget=budget, sent=len(prompt), occupancy=prior+len(prompt),
                        folded=len(old),cache_hit=hit,resumed=bool(sessions.get(name)),
                        resets=last.get("resets",0)+int(reset),hits=last.get("hits",0)+int(hit),
                        usage=last.get("usage") or {})

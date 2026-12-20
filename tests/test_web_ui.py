@@ -50,12 +50,38 @@ class MarkupTests(unittest.TestCase):
         self.assertEqual(unsized, [])
 
 
+    def test_no_native_browser_dialogs(self):
+        """window.confirm/alert/prompt show "<host> says", sit at the top and ignore the theme: use askConfirm/askInput."""
+        for f in ("app.js", "library.js"):
+            code = re.sub(r"//[^\n]*", "", (WEB / f).read_text(encoding="utf-8"))
+            self.assertEqual(re.findall(r"(?<![\w.])(?:window\.)?(?:confirm|alert|prompt)\(", code), [], f)
+
+    def test_launch_splash_stays_short_and_polite(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        script = html[html.index('<div id="splash"'):html.index('<div id="app">')]
+        self.assertIn("sessionStorage", script)                  # once per launch, not on every reload
+        self.assertIn("prefers-reduced-motion", script)          # respects the OS setting
+        self.assertIn("pointerdown", script)                     # any click skips it
+        self.assertLessEqual(int(re.search(r"setTimeout\(finish, (\d+)\)", script)[1]), 2000)
+
+
 class EnvironmentTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
         webui._probe_cache.update(ts=0.0, result={})
+
+    def test_removed_projects_stay_removed_and_can_come_back(self):
+        """The example project is seeded on first launch only; removing the last project must survive a restart."""
+        app = webui.App(self.home)
+        seeded = [p["config"] for p in app.data["projects"]]
+        for p in list(app.data["projects"]):
+            app.update_project(p["id"], {"remove": True})
+        self.assertEqual(webui.App(self.home).data["projects"], [])        # restart: still empty
+        if seeded:                                                         # Undo path: re-add from its config file
+            back = webui.App(self.home).add_project({"path": seeded[0], "name": "demo"})
+            self.assertEqual(back["name"], "demo")
 
     def test_without_probe_nothing_claims_ready(self):
         env = webui.detect_environment(self.home)
@@ -98,6 +124,19 @@ class EnvironmentTests(unittest.TestCase):
                     break
                 time.sleep(0.05)
             self.assertEqual(webui.agy_models(self.home), ["model-a", "model-b"])   # then from the cache
+
+
+class QuotaMergeTests(unittest.TestCase):
+    def test_newest_quota_reading_is_shared_across_chats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = webui.App(Path(tmp))
+            old = {"five_hour": {"pct": 80.0, "resets_at": 2}, "at": 100}
+            new = {"five_hour": {"pct": 12.0, "resets_at": 3}, "at": 200}
+            self.assertEqual(app.limits({"claude": new})["claude"]["at"], 200)
+            # An older chat still holding a stale reading must not overwrite the fresher one.
+            self.assertEqual(app.limits({"claude": old, "codex": old})["claude"]["five_hour"]["pct"], 12.0)
+            again = webui.App(Path(tmp)).limits()
+            self.assertEqual(set(again), {"claude", "codex"})
 
 
 if __name__ == "__main__":

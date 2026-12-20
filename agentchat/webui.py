@@ -262,11 +262,33 @@ class App:
         self.data = {"projects": []}
         if self.app_file.exists():
             self.data.update(json.loads(self.app_file.read_text(encoding="utf-8")))
-        if not self.data["projects"] and (HARNESS_DIR / "config.toml").exists():
+        # Seed the example project on first launch only: a list the user emptied on purpose stays empty.
+        if not self.app_file.exists() and (HARNESS_DIR / "config.toml").exists():
             try:
                 self.add_project({"path": str(HARNESS_DIR / "config.toml")})
             except Exception:
                 pass
+
+    def limits(self, seen: dict | None = None) -> dict:
+        """Newest subscription-quota reading per CLI across every chat, kept in <home>/limits.json.
+        Quota belongs to the account, so a reading taken in one chat is the best answer in all of them."""
+        path = self.home / "limits.json"
+        with self.lock:
+            try:
+                best = json.loads(path.read_text(encoding="utf-8"))
+                best = best if isinstance(best, dict) else {}
+            except (OSError, ValueError):
+                best = {}
+            changed = False
+            for cli, v in (seen or {}).items():
+                if isinstance(v, dict) and (v.get("at") or 0) > ((best.get(cli) or {}).get("at") or 0):
+                    best[cli] = v
+                    changed = True
+            if changed:
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(best), encoding="utf-8")
+                os.replace(tmp, path)
+            return best
 
     def save(self) -> None:
         tmp = self.app_file.with_suffix(".tmp")
@@ -595,7 +617,7 @@ class App:
         if (d / "run.log").exists():
             log_tail = (d / "run.log").read_text(encoding="utf-8", errors="replace")[-3000:]
         ov = meta.get("overrides") or {}
-        return {"meta": meta, "context": st.data.get("context",{}), "note": st.data.get("shared_note",""), "run": run, "status": self._status(meta, run), "records": records,
+        return {"meta": meta, "context": st.data.get("context",{}), "limits": self.limits(st.data.get("limits")), "note": st.data.get("shared_note",""), "run": run, "status": self._status(meta, run), "records": records,
                 "sessions": st.data.get("sessions", {}), "archives": len(archives),
                 "settings": {"max_rounds": ov.get("max_rounds") or cfg.max_rounds,
                              "steps": ov.get("steps") or cfg.steps, "loop": ov.get("loop") or {},
