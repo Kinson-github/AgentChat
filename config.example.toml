@@ -1,0 +1,61 @@
+# agentchat 示例配置。复制为 config.toml 后按需修改。
+
+[workspace]
+dir = "demo_ws"                     # 相对本文件的路径,或绝对路径。必须是(或会被初始化为)git 仓库
+test_cmd = "python -m unittest -q"  # harness 自己跑的测试命令;审核/执行也被允许运行它
+test_timeout_sec = 600
+
+[flow]
+steps = ["planner", "executor", "reviewer"]   # 按顺序发言;不限于这三个角色
+on_reject_goto = "executor"                   # 审核打回后回到哪一步
+max_rounds = 3                                # 最多打回几轮,之后暂停等你
+reviewer_independent_pass = true              # 审核先只看目标+diff+测试做独立判断,再看群聊核对
+auto_commit = false                            # 执行方没提交时,harness 代为提交并在证据里标明
+
+[chat]
+dir = ".agentchat"               # 位于 workspace 内,已自动加进 .git/info/exclude
+summarize_after_chars = 80000    # chat.jsonl 超过这个大小就摘要 + 归档
+keep_recent = 6                  # 归档时保留最近几条原文
+summarizer = "planner"           # 兼容旧版，当前使用本地摘录
+max_evidence_chars = 12000       # 单条证据里 diff/输出的截断长度
+
+[bin]                            # CLI 可执行文件名或路径
+claude = "claude"
+codex = "codex"
+
+# ---------------------------------------------------------------- agents
+# kind:   planner | executor | reviewer | generic(generic 需要 instructions)
+# cli:    claude | codex
+# auth:   subscription(默认,用本机 CLI 已登录的订阅) | api_key(从 api_key_env 指定的环境变量取 key)
+# web_search: 是否允许联网搜索
+# allowed_bash: 仅 claude 生效,额外放行的 Bash 规则,例如 ["python *"]
+# extra_args:   原样追加到 CLI 命令后
+# codex_ignore_user_config: 仅 codex 生效,默认 true(跳过 ~/.codex/config.toml,登录信息照常读取)
+# codex_windows_sandbox:    仅 codex + Windows 生效,默认 "unelevated";可选 "elevated"(需管理员一次性安装)/"mxc"
+
+[agents.planner]
+kind = "planner"
+cli = "codex"
+# model 由 CLI 默认选择
+web_search = true
+
+[agents.executor]
+kind = "executor"
+cli = "codex"
+# model 由 CLI 默认选择
+# auth = "api_key"
+# api_key_env = "MY_OPENAI_KEY"     # harness 会把它放进 CODEX_API_KEY 传给 codex
+
+[agents.reviewer]
+kind = "reviewer"
+cli = "codex"                      # 独立审核会话
+# model 由 CLI 默认选择
+# auth = "api_key"
+# api_key_env = "MY_ANTHROPIC_KEY"  # harness 会把它放进 ANTHROPIC_API_KEY 传给 claude
+
+# 自定义角色示例:加进 flow.steps 即可参与
+# [agents.docs]
+# kind = "generic"
+# cli = "codex"
+# model = "o3"
+# instructions = "检查 README 是否与代码改动一致,列出需要更新的地方。只读。"

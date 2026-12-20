@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# AgentChat local runtime & private data
+.agentchat/
+demo_ws/
+config.toml
+*.sqlite
+*.sqlite-*
+ui.log
+token
+app.json
+window-profile/
+webview-storage/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

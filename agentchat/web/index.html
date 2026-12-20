@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentChat</title>
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+<link rel="icon" href="/logo.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <img src="/logo.svg?v=3" alt="">
+      <div class="brand-title"><b>AgentChat</b></div>
+      <select id="language" aria-label="界面语言" title="界面语言">
+        <option value="en" lang="en">English</option>
+        <option value="zh-CN" lang="zh-CN">&#31616;&#20307;&#20013;&#25991;</option>
+      </select>
+      <button class="icon-btn" id="collapse" title="收起侧栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    </div>
+    <div class="side-actions">
+      <button class="new-btn" id="new-session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>新会话<kbd>Alt N</kbd></button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" placeholder="搜索会话…">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <button class="nav-action-btn" id="history-lib" title="检索本机 Claude 历史记录并在项目中续聊">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h6"/></svg>
+        <span>Claude 历史 · 搜索与续聊</span>
+        <span class="arr">›</span>
+      </button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="link-btn" id="add-project" title="添加项目工作区"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>添加项目</button>
+      <span class="grow"></span>
+      <button class="icon-btn" id="env-btn" title="环境与 CLI 检测"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></button>
+      <button class="icon-btn" id="show-archived" title="显示/隐藏已归档会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg></button>
+      <button class="icon-btn" id="theme" title="切换浅色 / 深色主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg></button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg-project">
+  <form method="dialog" id="form-project">
+    <h3>添加项目工作区</h3>
+    <div class="field">项目目录（或 agentchat 的 .toml 配置文件）绝对路径
+      <div class="project-path-row">
+        <input name="path" class="inp" placeholder="C:\Users\me\code\my-app" aria-label="项目路径" required autocomplete="off">
+        <button class="btn" id="browse-project" type="button">浏览…</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">显示名称（可选）<input name="name" class="inp" placeholder="默认取文件夹名" autocomplete="off"></div>
+      <div class="field">测试命令（可选）<input name="test_cmd" class="inp" placeholder="python -m pytest -q" autocomplete="off"></div>
+    </div>
+    <label class="toggle-row"><span class="switch"><input type="checkbox" name="init_git" checked><span></span></span>
+      <span class="txt">如果还不是 Git 仓库，自动初始化 Git<small>首次运行时将现有文件提交为安全基线，方便对比 diff 与回滚</small></span></label>
+    <div class="faint" style="line-height:1.5">若目录内尚无配置文件，将自动在 <code>&lt;项目&gt;/.agentchat/config.toml</code> 生成默认配置，随时可改。</div>
+    <div class="err" id="project-err" role="status"></div>
+    <div class="actions"><button class="btn" id="project-cancel" type="button">取消</button><button class="btn primary" id="project-ok" type="submit">添加项目</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-input">
+  <form method="dialog" id="form-input">
+    <h3 id="dlg-input-title">编辑</h3>
+    <div class="faint" id="dlg-input-desc" style="margin-top:-6px"></div>
+    <div id="dlg-input-slot"></div>
+    <div class="actions">
+      <button class="btn" value="cancel" type="button" id="dlg-input-cancel">取消</button>
+      <button class="btn primary" value="ok" type="submit" id="dlg-input-ok">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-member">
+  <form method="dialog" id="form-member">
+    <h3 id="dlg-mem-title">成员设置</h3>
+    <div class="grid2">
+      <div class="field">成员名称（英文开头，供 @ 使用）<input class="inp mono" id="dm-name" required autocomplete="off"></div>
+      <div class="field">后端 CLI
+        <select class="inp" id="dm-cli">
+          <option value="claude">Claude Code</option>
+          <option value="codex">Codex</option>
+          <option value="agy">Antigravity</option>
+          <option value="api">API / Ollama (BYOK)</option>
+        </select>
+      </div>
+    </div>
+    <div id="dm-api-fields" class="grid2" style="display:none">
+      <div class="field">接口地址 Base URL<input class="inp mono" id="dm-api-base" placeholder="http://127.0.0.1:11434/v1" autocomplete="off"></div>
+      <div class="field">API Key 环境变量名<input class="inp mono" id="dm-api-key-env" placeholder="OPENAI_API_KEY (Ollama 可留空)" autocomplete="off"></div>
+    </div>
+    <div class="field">模型（选择预设或直接输入自定义模型名）
+      <div style="display:flex;gap:6px">
+        <select class="inp" id="dm-model-sel" aria-label="模型" style="width:48%"></select>
+        <input class="inp mono" id="dm-model" aria-label="自定义模型" placeholder="留空由 CLI 自动选择" style="flex:1" autocomplete="off">
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:2px 0">
+      <label class="toggle-row" style="gap:8px"><span class="switch"><input type="checkbox" id="dm-web"><span></span></span><span class="txt" style="flex:none">联网搜索</span></label>
+      <label class="toggle-row" style="gap:8px"><span class="switch"><input type="checkbox" id="dm-edit"><span></span></span><span class="txt" style="flex:none">允许修改项目文件</span></label>
+    </div>
+    <label class="toggle-row"><span class="switch"><input type="checkbox" id="dm-explicit"><span></span></span>
+      <span class="txt">默认不勾选<small>可手动勾选或 @ 点名，「全员」始终包含此成员</small></span></label>
+    <div class="actions">
+      <button class="btn danger" type="button" id="dm-remove" style="margin-right:auto">移除成员</button>
+      <button class="btn" type="button" id="dm-cancel">取消</button>
+      <button class="btn primary" type="submit" id="dm-save">保存生效</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-env">
+  <div class="dlg-body">
+    <h3 id="dlg-env-title">环境与 CLI 检测</h3>
+    <div id="dlg-env-body" style="display:grid;gap:8px;font-size:13px"></div>
+    <div class="actions">
+      <button class="btn" type="button" id="env-refresh">重新检测</button>
+      <button class="btn primary" type="button" id="env-close">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="/app.js"></script>
+<script src="/library.js"></script>
+</body>
+</html>
